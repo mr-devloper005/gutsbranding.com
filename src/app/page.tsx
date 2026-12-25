@@ -1,3 +1,4 @@
+import { LatestArticlesSection } from '@/components/seo/crawl-links'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, Bookmark, Building2, Compass, FileText, Globe2, Image as ImageIcon, LayoutGrid, MapPin, ShieldCheck, Tag, User } from 'lucide-react'
@@ -348,7 +349,7 @@ function EditorialHome({
             <p className="text-xs font-semibold uppercase tracking-[0.24em] opacity-70">Inside this issue</p>
             <div className="mt-5 space-y-5">
               {issueItems.map((post) => (
-                <Link key={post.id} href={`/articles/${post.slug}`} className="block border-b border-black/10 pb-5 last:border-b-0 last:pb-0">
+                <Link key={post.id} href={`/article/${post.slug}`} className="block border-b border-black/10 pb-5 last:border-b-0 last:pb-0">
                   <p className="text-sm font-semibold uppercase tracking-[0.18em] opacity-60">Feature</p>
                   <h3 className="mt-2 text-xl font-semibold">{post.title}</h3>
                   <p className={`mt-2 text-sm leading-7 ${tone.muted}`}>{post.summary || 'Long-form perspective with a calmer reading rhythm.'}</p>
@@ -369,7 +370,7 @@ function EditorialHome({
                 <p className="text-xs font-semibold uppercase tracking-[0.24em] opacity-70">Lead story</p>
                 <h2 className="mt-4 text-4xl font-semibold tracking-[-0.04em]">{lead.title}</h2>
                 <p className={`mt-4 text-sm leading-8 ${tone.muted}`}>{lead.summary || 'A more deliberate lead story surface with room for a proper narrative setup.'}</p>
-                <Link href={`/articles/${lead.slug}`} className={`mt-8 inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold ${tone.action}`}>
+                <Link href={`/article/${lead.slug}`} className={`mt-8 inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold ${tone.action}`}>
                   Read article
                   <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -626,6 +627,7 @@ export default async function HomePage() {
       {productKind === 'curation' ? (
         <CurationHome primaryTask={primaryTask} bookmarkPosts={bookmarkPosts} profilePosts={profilePosts} articlePosts={articlePosts} />
       ) : null}
+      <LatestArticlesSection />
       <Footer />
     </div>
   )
