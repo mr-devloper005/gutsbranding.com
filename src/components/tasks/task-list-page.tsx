@@ -1,3 +1,6 @@
+import { notFound } from 'next/navigation'
+import { fetchArticlePage } from '@/lib/crawl-feed'
+import { ArchivePagination } from '@/components/seo/crawl-links'
 import Link from 'next/link'
 import { ArrowRight, Building2, FileText, Image as ImageIcon, LayoutGrid, Tag, User } from 'lucide-react'
 import { NavbarShell } from '@/components/shared/navbar-shell'
@@ -41,13 +44,15 @@ const variantShells = {
   'social-briefing': 'bg-[radial-gradient(circle_at_top_left,rgba(37,52,63,0.08),transparent_24%),linear-gradient(180deg,#f3f6f7_0%,#ffffff_100%)]',
 } as const
 
-export async function TaskListPage({ task, category }: { task: TaskKey; category?: string }) {
+export async function TaskListPage({ task, category, page = 1 }: { task: TaskKey; category?: string; page?: number }) {
   if (TASK_LIST_PAGE_OVERRIDE_ENABLED) {
     return await TaskListPageOverride({ task, category })
   }
 
   const taskConfig = getTaskConfig(task)
-  const posts = await fetchTaskPosts(task, 30)
+  const archivePage = task === 'article' && !category ? (page > 1 ? await fetchArticlePage(page) : null) : null
+  if (task === 'article' && page > 1 && !archivePage?.posts.length) notFound()
+  const posts = archivePage ? archivePage.posts : await fetchTaskPosts(task, 30)
   const normalizedCategory = category ? normalizeCategory(category) : 'all'
   const intro = taskIntroCopy[task]
   const baseUrl = SITE_CONFIG.baseUrl.replace(/\/$/, '')
@@ -183,7 +188,7 @@ export async function TaskListPage({ task, category }: { task: TaskKey; category
               <h1 className="mt-3 text-4xl font-semibold tracking-[-0.05em] text-foreground">Reports, playbooks, and reference files arranged for fast retrieval.</h1>
               <p className={`mt-5 max-w-2xl text-sm leading-8 ${ui.muted}`}>This layout is utility-first: stronger metadata lanes, cleaner filtering, and card rhythm optimized for downloadable assets rather than editorial reading.</p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link href="/articles" className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${ui.soft}`}>Open Journal</Link>
+                <Link href="/article" className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${ui.soft}`}>Open Journal</Link>
                 <Link href="/search" className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${ui.button}`}>Search documents</Link>
               </div>
             </div>
@@ -279,6 +284,7 @@ export async function TaskListPage({ task, category }: { task: TaskKey; category
 
         <TaskListClient task={task} initialPosts={posts} category={normalizedCategory} />
       </main>
+      {task === 'article' && !category ? <ArchivePagination page={page} hasNextPage={archivePage ? archivePage.hasNextPage : true} /> : null}
       <Footer />
     </div>
   )

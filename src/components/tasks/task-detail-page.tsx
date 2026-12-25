@@ -1,3 +1,4 @@
+import { fetchRelatedArticles } from "@/lib/crawl-feed";
 import { ContentImage } from "@/components/shared/content-image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -162,7 +163,9 @@ export async function TaskDetailPage({ task, slug }: { task: TaskKey; slug: stri
   const mapEmbedUrl = buildMapEmbedUrl(content.latitude, content.longitude, location);
   const isBookmark = task === "sbm" || task === "social";
   const hideSidebar = isClassified || isArticle || isPdf || task === "image" || isBookmark;
-  const related = (await fetchTaskPosts(task, 6))
+  const related = task === "article"
+    ? await fetchRelatedArticles(post.slug, typeof content.category === "string" ? content.category : "", 6)
+    : (await fetchTaskPosts(task, 6))
     .filter((item) => item.slug !== post.slug)
     .filter((item) => {
       if (!content.category) return true;
@@ -170,7 +173,7 @@ export async function TaskDetailPage({ task, slug }: { task: TaskKey; slug: stri
       return itemContent.category === content.category;
     })
     .slice(0, 3);
-  const articleUrl = `${SITE_CONFIG.baseUrl.replace(/\/$/, "")}${taskConfig?.route || "/articles"}/${post.slug}`;
+  const articleUrl = `${SITE_CONFIG.baseUrl.replace(/\/$/, "")}${taskConfig?.route || "/article"}/${post.slug}`;
   const articleImage = absoluteUrl(images[0]) || absoluteUrl(SITE_CONFIG.defaultOgImage);
   const articleSchema = isArticle
     ? {
